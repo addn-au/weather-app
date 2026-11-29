@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import NodeCache from 'node-cache';
 import { WeatherService } from '../../services/WeatherService.js';
 
-describe('WeatherService', () => {
+describe('WeatherService Unit Tests', () => {
     let mockProvider;
     let weatherService;
     let cache;

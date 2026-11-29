@@ -3,7 +3,7 @@ import { MockWeatherProvider } from '../../providers/MockWeatherProvider.js';
 import { VisualCrossingProvider } from '../../providers/VisualCrossingProvider.js';
 import { WeatherProviderFactory as WeatherFactory } from '../../providers/WeatherProviderFactory.js';
 
-describe('WeatherFactory', () => {
+describe('WeatherProviderFactory Unit Tests', () => {
     it('creates a mock weather provider', () => {
         expect(WeatherFactory.createProvider('mock')).toBeInstanceOf(MockWeatherProvider);
     });
