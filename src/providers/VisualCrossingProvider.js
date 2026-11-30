@@ -4,7 +4,7 @@ import { WeatherApiError } from '../errors/WeatherApiError.js';
 // VisualCrossingProvider class that extends the WeatherStrategy
 // This class is responsible for fetching weather data from the VisualCrossing API
 export class VisualCrossingProvider extends WeatherStrategy {
-    
+
     // Constructor for VisualCrossingProvider
     // apiKey: The API key for accessing the VisualCrossing API
     // fetchFn: Optional custom fetch function for making HTTP requests (default is global fetch)
@@ -29,7 +29,7 @@ export class VisualCrossingProvider extends WeatherStrategy {
         let response;
 
         try {
-            response = await this.fetch(url, { 
+            response = await this.fetch(url, {
                 method: 'GET',
                 signal: AbortSignal.timeout(5000) // Set a timeout of 5 seconds
             });
@@ -38,7 +38,7 @@ export class VisualCrossingProvider extends WeatherStrategy {
             // AbortError is thrown when the request is aborted due to a timeout or user action (e.g., closing the browser tab, browser stop button, etc)
             if (error.name === 'TimeoutError' || error.name === 'AbortError') {
                 throw new WeatherApiError('Request to VisualCrossing API timed out', 504, 'GATEWAY_TIMEOUT');
-            }   
+            }
             throw new WeatherApiError(`Network error communicating with VisualCrossing API: ${error.message}`, 502, 'BAD_GATEWAY');
         }
 
@@ -74,12 +74,12 @@ export class VisualCrossingProvider extends WeatherStrategy {
     // rawData: The raw JSON data returned from the VisualCrossing raw API response
     #normalize(rawData) {
         return {
-        city: rawData.resolvedAddress || rawData.address,
-        timezone: rawData.timezone,
-        temperature: rawData.currentConditions?.temp,
-        conditions: rawData.currentConditions?.conditions,
-        humidity: rawData.currentConditions?.humidity,
-        provider: 'visualcrossing',
+            city: rawData.resolvedAddress || rawData.address,
+            timezone: rawData.timezone,
+            temperature: rawData.currentConditions?.temp,
+            conditions: rawData.currentConditions?.conditions,
+            humidity: rawData.currentConditions?.humidity,
+            provider: 'visualcrossing',
         };
-    }    
+    }
 }
