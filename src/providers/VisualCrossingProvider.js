@@ -26,6 +26,7 @@ export class VisualCrossingProvider extends WeatherStrategy {
     // Returns a Promise that resolves to the normalized weather data or throws a WeatherApiError in case of an error
     async getWeather(city) {
         const url = `${this.baseUrl}/${encodeURIComponent(city)}?unitGroup=metric&contentType=json&key=${this.apiKey}`;
+        console.log(`visualcrossing: Fetching weather data for city: ${city} from URL: ${url}`);
         let response;
 
         try {
