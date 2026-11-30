@@ -1,5 +1,5 @@
 {
-  "name": "weather-app",
+  "name": "weather-app-server",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
