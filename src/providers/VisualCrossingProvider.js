@@ -60,7 +60,7 @@ export class VisualCrossingProvider extends WeatherStrategy {
             case 401:
                 throw new WeatherApiError('Invalid API key or unauthorized subscription feature', 401, 'UNAUTHORIZED');
             case 404:
-                throw new WeatherApiError('City or endpoint not found', 404, 'NOT_FOUND');
+                throw new WeatherApiError('Endpoint not found', 404, 'NOT_FOUND');
             case 429:
                 throw new WeatherApiError('API rate limit exceeded', 429, 'TOO_MANY_REQUESTS');
             case 500:

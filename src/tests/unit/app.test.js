@@ -62,7 +62,7 @@ describe('app.js Unit Tests', () => {
     it.each([
       [400, 'BAD_REQUEST', 'Invalid parameter'],
       [401, 'UNAUTHORIZED', 'Invalid API key'],
-      [404, 'NOT_FOUND', 'City not found'],
+      [404, 'NOT_FOUND', 'Endpoint not found'],
       [429, 'TOO_MANY_REQUESTS', 'Rate limit exceeded'],
       [500, 'INTERNAL_SERVER_ERROR', '3rd-party error'],
       [502, 'BAD_GATEWAY', 'Network failure'],
