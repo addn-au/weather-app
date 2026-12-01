@@ -4,7 +4,7 @@ import { WeatherStrategy } from './WeatherStrategy.js';
 // It allows for simulating various scenarios, including successful responses and error conditions
 export class MockWeatherProvider extends WeatherStrategy {
     constructor() {
-        super();
+        super('mock');
         this.simulatedError = null;
     }
 

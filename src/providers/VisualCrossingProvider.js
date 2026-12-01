@@ -11,7 +11,7 @@ export class VisualCrossingProvider extends WeatherStrategy {
     // Throws an error if the API key is not provided
     // Initializes the provider with the API key and fetch function, and sets the base URL for the VisualCrossing API 
     constructor(apiKey, fetchFn = globalThis.fetch) {
-        super();
+        super('visualcrossing');
         if (!apiKey) {
             throw new Error('VisualCrossingProvider requires an API key');
         }
