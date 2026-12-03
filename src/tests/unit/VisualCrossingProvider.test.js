@@ -14,11 +14,17 @@ describe('VisualCrossingProvider Unit Tests', () => {
         vi.useRealTimers(); // Reset timers after each test
         vi.restoreAllMocks(); // Restore all mocks after each test
     });
-   
+
+    it('throws an error if constructed without an API key', () => {
+        expect(() => new VisualCrossingProvider()).toThrow(
+            'VisualCrossingProvider requires an API key'
+        );
+    });
+
     it('200 OK: fetches and normalises weather data successfully', async () => {
         mockFetch.mockResolvedValueOnce({
-            ok: true, 
-            status: 200, 
+            ok: true,
+            status: 200,
             json: async () => ({
                 resolvedAddress: "Melbourne, VIC, Australia",
                 timezone: "Australia/Melbourne",
@@ -29,7 +35,7 @@ describe('VisualCrossingProvider Unit Tests', () => {
                 },
             })
         });
-        
+
         const result = await provider.getWeather('Melbourne');
 
         expect(mockFetch).toHaveBeenCalledTimes(1);
