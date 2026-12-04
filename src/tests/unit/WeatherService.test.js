@@ -2,6 +2,16 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import NodeCache from 'node-cache';
 import { WeatherService } from '../../services/WeatherService.js';
 
+const MOCK_7_DAY_FORECAST = [
+  {"date": "2026-12-03", "tempMax": 24, "tempMin": 14, "temperature": 22.5, "conditions": "Partly Cloudy", "humidity": 55, "windSpeed": 16, "uvIndex": 6},
+  {"date": "2026-12-04", "tempMax": 26, "tempMin": 15, "temperature": 24, "conditions": "Sunny", "humidity": 48, "windSpeed": 12, "uvIndex": 8},
+  {"date": "2026-12-05", "tempMax": 21, "tempMin": 13, "temperature": 18.5, "conditions": "Light Rain", "humidity": 72, "windSpeed": 24, "uvIndex": 3},
+  {"date": "2026-12-06", "tempMax": 23, "tempMin": 12, "temperature": 20, "conditions": "Clear", "humidity": 50, "windSpeed": 14, "uvIndex": 7},
+  {"date": "2026-12-07", "tempMax": 25, "tempMin": 14, "temperature": 23, "conditions": "Sunny", "humidity": 45, "windSpeed": 11, "uvIndex": 9},
+  {"date": "2026-12-08", "tempMax": 22, "tempMin": 14, "temperature": 19.5, "conditions": "Cloudy", "humidity": 60, "windSpeed": 19, "uvIndex": 4},
+  {"date": "2026-12-09", "tempMax": 20, "tempMin": 11, "temperature": 17.5, "conditions": "Showers", "humidity": 78, "windSpeed": 28, "uvIndex": 2}
+];
+
 describe('WeatherService Unit Tests', () => {
     let mockProvider;
     let weatherService;
@@ -24,33 +34,35 @@ describe('WeatherService Unit Tests', () => {
         const mockWeatherData = {
             city: 'Melbourne',
             temperature: 22.5,
-            conditions: 'Partly Cloudy'
+            conditions: 'Partly Cloudy',
+            forecast: MOCK_7_DAY_FORECAST
         };
 
         mockProvider.getWeather.mockResolvedValueOnce(mockWeatherData);
 
-        const result = await weatherService.fetchWeather('Melbourne');
+        const result = await weatherService.fetchWeather('Melbourne', 7);
 
         expect(result).toEqual({
             source: 'provider',
             data: mockWeatherData,
         });
         expect(mockProvider.getWeather).toHaveBeenCalledTimes(1);
-        expect(mockProvider.getWeather).toHaveBeenCalledWith('Melbourne');
+        expect(mockProvider.getWeather).toHaveBeenCalledWith('Melbourne', 7);
 
-        // Verify the data was actually saved in the cache
-        expect(cache.get('weather:melbourne')).toEqual(mockWeatherData);
+        // Verify the data was actually saved in the cach7
+        expect(cache.get('weather:melbourne:7')).toEqual(mockWeatherData);
     });
 
     it('returns cached data without calling provider on a cache hit', async () => {
         const cachedWeatherData = {
             city: 'Sydney',
             temp: 18,
-            condition: 'Cloudy'
+            condition: 'Cloudy',
+            forecast: MOCK_7_DAY_FORECAST
         };
-        cache.set('weather:sydney', cachedWeatherData);
+        cache.set('weather:sydney:7', cachedWeatherData);
 
-        const result = await weatherService.fetchWeather('Sydney');
+        const result = await weatherService.fetchWeather('Sydney', 7);
 
         expect(result).toEqual({
             source: 'cache',
@@ -64,7 +76,8 @@ describe('WeatherService Unit Tests', () => {
         const mockWeatherData = {
             city: 'Brisbane',
             temp: 25,
-            condition: 'Clear'
+            condition: 'Clear',
+            forecast: MOCK_7_DAY_FORECAST
         };
         mockProvider.getWeather.mockResolvedValueOnce(mockWeatherData);
 

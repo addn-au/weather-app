@@ -42,7 +42,7 @@ describe('Weather API Integration Tests', () => {
       data: expect.any(Object),
     });
     expect(getWeatherSpy).toHaveBeenCalledTimes(1);
-    expect(getWeatherSpy).toHaveBeenCalledWith('Melbourne');
+    expect(getWeatherSpy).toHaveBeenCalledWith('Melbourne', 1); // Default days = 1
 
     // 2. Second request (even with different casing/whitespace) -> cache hit
     const secondResponse = await app.inject({

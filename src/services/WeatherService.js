@@ -12,17 +12,16 @@ export class WeatherService {
     // Fetches weather data for a given city, first checking the cache and then falling back to the provider if necessary.
     // city: The name of the city for which to fetch weather data.
     // Returns an object containing the source of the data ('cache' or 'provider') and the weather data itself. 
-    async fetchWeather(city) {
-        const cacheKey = `weather:${city.toLowerCase().trim()}`;
+    async fetchWeather(city, days = 1) {
+        const cacheKey = `weather:${city.toLowerCase().trim()}:${days}`;
 
         // 1. Lookup in node-cache
         const cachedData = this.cache.get(cacheKey);
         if (cachedData) {
             return { source: 'cache', data: cachedData };
         }
-
         // 2. Fetch from active provider strategy
-        const freshData = await this.provider.getWeather(city);
+        const freshData = await this.provider.getWeather(city, days);
 
         // 3. Store only successful responses in cache
         this.cache.set(cacheKey, freshData);
