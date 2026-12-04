@@ -41,6 +41,9 @@ describe('Weather API Integration Tests', () => {
       source: 'provider',
       data: expect.any(Object),
     });
+    expect(firstBody.source).toBe('provider');
+    expect(firstBody.data.city).toBe('Melbourne');
+    expect(firstBody.data.forecast).toHaveLength(1);
     expect(getWeatherSpy).toHaveBeenCalledTimes(1);
     expect(getWeatherSpy).toHaveBeenCalledWith('Melbourne', 1); // Default days = 1
 
@@ -59,6 +62,55 @@ describe('Weather API Integration Tests', () => {
     // Provider should NOT be called a second time
     expect(getWeatherSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('GET /api/weather/:city?days=7 returns a 7-day forecast and caches separately from 1-day requests', async () => {
+    const getWeatherSpy = vi.spyOn(provider, 'getWeather');
+
+    // Populate 1-day cache first
+    await app.inject({
+      method: 'GET',
+      url: '/api/weather/Melbourne',
+    });
+
+    // Request 7-day forecast -> should NOT collide with 1-day cache
+    const sevenDayResponse = await app.inject({
+      method: 'GET',
+      url: '/api/weather/Melbourne?days=7',
+    });
+
+    expect(sevenDayResponse.statusCode).toBe(200);
+    const sevenDayBody = sevenDayResponse.json();
+    expect(sevenDayBody.source).toBe('provider');
+    expect(sevenDayBody.data.forecast).toHaveLength(7);
+    expect(sevenDayBody.data.forecast[0]).toEqual({
+      date: expect.any(String),
+      tempMax: expect.any(Number),
+      tempMin: expect.any(Number),
+      temperature: expect.any(Number),
+      conditions: expect.any(String),
+      humidity: expect.any(Number),
+      windSpeed: expect.any(Number),
+      uvIndex: expect.any(Number),
+    });
+    expect(getWeatherSpy).toHaveBeenCalledTimes(2);
+    expect(getWeatherSpy).toHaveBeenLastCalledWith('Melbourne', 7);
+  });
+
+  it.each(['0', '8', '-1', '3.5', 'abc'])(
+    'returns 400 BAD_REQUEST when days query parameter is invalid (%s)',
+    async (invalidDays) => {
+      const response = await app.inject({
+        method: 'GET',
+        url: `/api/weather/Melbourne?days=${invalidDays}`,
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({
+        error: 'BAD_REQUEST',
+        message: 'Query parameter "days" must be an integer between 1 and 7',
+      });
+    }
+  );
 
   it('returns 400 BAD_REQUEST when the city parameter is blank whitespace', async () => {
     // %20 decodes to ' ', which reaches the route handler and triggers city.trim() === ''

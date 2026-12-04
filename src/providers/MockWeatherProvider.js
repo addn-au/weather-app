@@ -1,13 +1,13 @@
 import { WeatherStrategy } from './WeatherStrategy.js';
 
-const MOCK_7_DAY_FORECAST = [
-    { datetime: '2026-12-03', tempmax: 24, tempmin: 14, temp: 22.5, conditions: 'Partly Cloudy', humidity: 55, windspeed: 16, uvindex: 6 },
-    { datetime: '2026-12-04', tempmax: 26, tempmin: 15, temp: 24.0, conditions: 'Sunny', humidity: 48, windspeed: 12, uvindex: 8 },
-    { datetime: '2026-12-05', tempmax: 21, tempmin: 13, temp: 18.5, conditions: 'Light Rain', humidity: 72, windspeed: 24, uvindex: 3 },
-    { datetime: '2026-12-06', tempmax: 23, tempmin: 12, temp: 20.0, conditions: 'Clear', humidity: 50, windspeed: 14, uvindex: 7 },
-    { datetime: '2026-12-07', tempmax: 25, tempmin: 14, temp: 23.0, conditions: 'Sunny', humidity: 45, windspeed: 11, uvindex: 9 },
-    { datetime: '2026-12-08', tempmax: 22, tempmin: 14, temp: 19.5, conditions: 'Cloudy', humidity: 60, windspeed: 19, uvindex: 4 },
-    { datetime: '2026-12-09', tempmax: 20, tempmin: 11, temp: 17.5, conditions: 'Showers', humidity: 78, windspeed: 28, uvindex: 2 },
+const MOCK_PROVIDER_7_DAY_FORECAST = [
+    { date: '2026-12-03', tempMax: 24, tempMin: 14, temperature: 22.5, conditions: 'Partly Cloudy', humidity: 55, windSpeed: 16, uvIndex: 6 },
+    { date: '2026-12-04', tempMax: 26, tempMin: 15, temperature: 24.0, conditions: 'Sunny', humidity: 48, windSpeed: 12, uvIndex: 8 },
+    { date: '2026-12-05', tempMax: 21, tempMin: 13, temperature: 18.5, conditions: 'Light Rain', humidity: 72, windSpeed: 24, uvIndex: 3 },
+    { date: '2026-12-06', tempMax: 23, tempMin: 12, temperature: 20.0, conditions: 'Clear', humidity: 50, windSpeed: 14, uvIndex: 7 },
+    { date: '2026-12-07', tempMax: 25, tempMin: 14, temperature: 23.0, conditions: 'Sunny', humidity: 45, windSpeed: 11, uvIndex: 9 },
+    { date: '2026-12-08', tempMax: 22, tempMin: 14, temperature: 19.5, conditions: 'Cloudy', humidity: 60, windSpeed: 19, uvIndex: 4 },
+    { date: '2026-12-09', tempMax: 20, tempMin: 11, temperature: 17.5, conditions: 'Showers', humidity: 78, windSpeed: 28, uvIndex: 2 },
 ];
 
 // This class is a mock implementation of a weather provider for testing purposes
@@ -54,7 +54,7 @@ export class MockWeatherProvider extends WeatherStrategy {
             humidity: 55,
             windSpeed: 0.3,
             uvIndex: 10,
-            forecast: MOCK_7_DAY_FORECAST.slice(0, days),
+            forecast: MOCK_PROVIDER_7_DAY_FORECAST.slice(0, days),
             provider: 'mock',
         };
     }
