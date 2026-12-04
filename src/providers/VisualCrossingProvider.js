@@ -23,9 +23,10 @@ export class VisualCrossingProvider extends WeatherStrategy {
     // Method to fetch weather data for a given city from the VisualCrossing API
     // This method constructs the API URL, makes the HTTP request, handles errors, and normalizes the response data
     // city: The name of the city for which to fetch weather data
+    // days: The number of days for which to fetch weather data (default is 1)
     // Returns a Promise that resolves to the normalized weather data or throws a WeatherApiError in case of an error
-    async getWeather(city) {
-        const url = `${this.baseUrl}/${encodeURIComponent(city)}?unitGroup=metric&contentType=json&key=${this.apiKey}`;
+    async getWeather(city, days = 1) {
+        const url = `${this.baseUrl}/${encodeURIComponent(city)}?unitGroup=metric&include=days,current&contentType=json&key=${this.apiKey}`;
         let response;
 
         try {
@@ -47,7 +48,7 @@ export class VisualCrossingProvider extends WeatherStrategy {
         }
 
         const data = await response.json();
-        return this.#normalize(data);
+        return this.#normalize(data, days);
     }
 
     // Private method to handle HTTP errors based on status codes
@@ -72,13 +73,30 @@ export class VisualCrossingProvider extends WeatherStrategy {
     // Private method to normalize the raw data from VisualCrossing API to a standard format
     // This method ensures that the data returned from the API is transformed into a consistent structure
     // rawData: The raw JSON data returned from the VisualCrossing raw API response
-    #normalize(rawData) {
+    // days: The number of days for which to normalize the weather data (default is 1)
+    #normalize(rawData, days = 1) {
+        const forecast = Array.isArray(rawData.days)
+            ? rawData.days.slice(0, days).map((day) => ({
+                date: day.datetime,
+                tempMax: day.tempmax,
+                tempMin: day.tempmin,
+                temperature: day.temp,
+                conditions: day.conditions,
+                humidity: day.humidity,
+                windSpeed: day.windspeed,
+                uvIndex: day.uvindex
+            }))
+            : [];
+
         return {
             city: rawData.resolvedAddress || rawData.address,
             timezone: rawData.timezone,
             temperature: rawData.currentConditions?.temp,
             conditions: rawData.currentConditions?.conditions,
             humidity: rawData.currentConditions?.humidity,
+            windSpeed: rawData.currentConditions?.windspeed,
+            uvIndex: rawData.currentConditions?.uvindex,
+            forecast,
             provider: 'visualcrossing',
         };
     }
