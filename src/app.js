@@ -13,7 +13,18 @@ export function buildApp({ weatherService }) {
             throw new WeatherApiError('City parameter is required', 400, 'BAD_REQUEST');
         }
 
-        const result = await weatherService.fetchWeather(city);
+        const rawDays = request.query.days;
+        const days = rawDays === undefined ? 1 : Number(rawDays);
+
+        if (!Number.isInteger(days) || days < 1 || days > 7) {
+            throw new WeatherApiError(
+                'Query parameter "days" must be an integer between 1 and 7',
+                400,
+                'BAD_REQUEST'
+            );
+        }
+
+        const result = await weatherService.fetchWeather(city, days);
         return reply.code(200).send(result);
     });
 

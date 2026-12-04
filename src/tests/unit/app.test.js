@@ -14,7 +14,7 @@ describe('app.js Unit Tests', () => {
     app = buildApp({ weatherService: mockWeatherService });
   });
 
-  describe('GET /api/weather/:city', () => {
+  describe('GET /api/weather/:city - Valid Requests', () => {
     it('returns 200 OK with weather data when a valid city is provided', async () => {
       const mockPayload = {
         source: 'provider',
@@ -37,10 +37,27 @@ describe('app.js Unit Tests', () => {
 
       expect(response.statusCode).toBe(200);
       expect(mockWeatherService.fetchWeather).toHaveBeenCalledTimes(1);
-      expect(mockWeatherService.fetchWeather).toHaveBeenCalledWith('Melbourne');
+      expect(mockWeatherService.fetchWeather).toHaveBeenCalledWith('Melbourne', 1); // Default days = 1
       expect(response.json()).toEqual(mockPayload);
     });
 
+    it('accepts valid "days" query parameters between 1 and 7', async () => {
+      mockWeatherService.fetchWeather.mockResolvedValue({ source: 'cache', data: {} });
+
+      for (const days of [1, 4, 7]) {
+        const response = await app.inject({
+          method: 'GET',
+          url: `/api/weather/Sydney?days=${days}`,
+        });
+
+        expect(response.statusCode).toBe(200);
+      }
+
+      expect(mockWeatherService.fetchWeather).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('GET /api/weather/:city - Input Validation (400)', () => {
     it('returns 400 BAD_REQUEST when the city parameter is empty or whitespace', async () => {
       // URL-encoded space (%20) triggers the `city.trim() === ''` check in app.js
       const response = await app.inject({
@@ -55,6 +72,23 @@ describe('app.js Unit Tests', () => {
       });
       expect(mockWeatherService.fetchWeather).not.toHaveBeenCalled();
     });
+
+    it.each(['0', '8', '-1', '3.5', 'abc', ''])(
+      'returns 400 when "days" query parameter is invalid ("%s")',
+      async (invalidDays) => {
+        const response = await app.inject({
+          method: 'GET',
+          url: `/api/weather/Melbourne?days=${invalidDays}`,
+        });
+
+        expect(response.statusCode).toBe(400);
+        expect(response.json()).toEqual({
+          error: 'BAD_REQUEST',
+          message: 'Query parameter "days" must be an integer between 1 and 7',
+        });
+        expect(mockWeatherService.fetchWeather).not.toHaveBeenCalled();
+      }
+    );
   });
 
   describe('Centralized Error Handler', () => {
