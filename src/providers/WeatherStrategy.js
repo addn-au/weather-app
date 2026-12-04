@@ -7,5 +7,5 @@ export class WeatherStrategy {
         }
         this.name = name;
     }
-    async getWeather(city) { throw new Error('getWeather method must be implemented by subclasses'); }
+    async getWeather(city, days = 1) { throw new Error('getWeather method must be implemented by subclasses'); }
 }
